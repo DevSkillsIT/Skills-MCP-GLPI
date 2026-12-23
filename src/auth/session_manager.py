@@ -39,7 +39,8 @@ class SessionManager:
         self._session_token: Optional[str] = None
         self._session_cache: Dict[str, Any] = {}
         self._rate_limits: Dict[str, Tuple[int, float]] = {}  # user_id -> (count, last_reset)
-        self._cache_ttl: int = settings.session_cache_ttl
+        # Cache de RESPOSTA: dura o previsto para respostas (5 min), não o tempo da sessão (1 h).
+        self._cache_ttl: int = settings.cache_ttl_seconds
         self._rate_limit_per_minute: int = settings.rate_limit_requests_per_minute
         self._current_user_key: contextvars.ContextVar[str] = contextvars.ContextVar(
             "current_user_key", default="default"

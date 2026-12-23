@@ -563,6 +563,15 @@ async def manage_tickets(
                 update_data["priority"] = priority
             if urgency:
                 update_data["urgency"] = urgency
+            if type:
+                # Reclassificar incidente/requisicao (triagem). Valor fora do enum e
+                # recusado: gravar um codigo errado no GLPI seria pior que nao gravar.
+                type_code = {"incident": 1, "request": 2}.get(str(type).lower())
+                if type_code is None:
+                    raise ValidationError(
+                        f"type invalido: '{type}'. Valores: incident, request", "type"
+                    )
+                update_data["type"] = type_code
             if category_id:
                 update_data["category_id"] = category_id
             if assignee_id:
