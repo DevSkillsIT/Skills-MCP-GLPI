@@ -489,9 +489,9 @@ async def manage_tickets(
         if action == "update":
             refuse_inapplicable(
                 "update de chamado",
-                {"type": type, "requester_id": requester_id, "location_id": location_id,
+                {"requester_id": requester_id, "location_id": location_id,
                  "entity_id": entity_id, "entity_name": entity_name},
-                create_only=("type", "requester_id", "location_id", "entity_id", "entity_name"),
+                create_only=("requester_id", "location_id", "entity_id", "entity_name"),
             )
 
         # Destructive-write gate. See ITIL_WRITE_ACTIONS for why this runs even
@@ -574,6 +574,15 @@ async def manage_tickets(
                 update_data["priority"] = priority
             if urgency:
                 update_data["urgency"] = urgency
+            if type:
+                # Reclassificar incidente/requisicao (triagem). Valor fora do enum e
+                # recusado: gravar um codigo errado no GLPI seria pior que nao gravar.
+                type_code = {"incident": 1, "request": 2}.get(str(type).lower())
+                if type_code is None:
+                    raise ValidationError(
+                        f"type invalido: '{type}'. Valores: incident, request", "type"
+                    )
+                update_data["type"] = type_code
             if category_id:
                 update_data["category_id"] = category_id
             if assignee_id:

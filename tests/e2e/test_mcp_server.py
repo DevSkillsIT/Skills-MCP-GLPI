@@ -23,6 +23,8 @@ import os
 import pytest
 import httpx
 
+from src import __version__
+
 # Target instance is configurable so the same suite runs against any deployment:
 #   GLPI_MCP_E2E_URL=http://localhost:8826 pytest tests/e2e/ -v   # outro tenant
 #   GLPI_MCP_E2E_URL=http://localhost:8824 pytest tests/e2e/ -v   # Skills (default)
@@ -130,7 +132,7 @@ async def test_initialize_returns_instructions():
     assert "instructions" in result
     assert len(result["instructions"]) > 100
     assert "TICKETS" in result["instructions"]  # tool-category header (consolidated names)
-    assert result["serverInfo"]["version"] == "2.0.0"
+    assert result["serverInfo"]["version"] == __version__
 
 
 # === E2E-03: tools/list returns consolidated tools ===

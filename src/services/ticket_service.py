@@ -53,6 +53,7 @@ _UPDATE_FIELDS = {
     "priority": "priority",
     "urgency": "urgency",
     "impact": "impact",
+    "type": "type",
     "assignee_id": "users_id_assign",
     "category_id": "itilcategories_id",
     "location_id": "locations_id",

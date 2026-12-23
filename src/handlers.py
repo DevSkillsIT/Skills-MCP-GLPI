@@ -211,7 +211,7 @@ class MCPHandler:
                         "user_id": {"type": "integer", "description": "ID do tecnico para atribuicao (obrigatorio para assign)"},
                         "solution": {"type": "string", "description": "Texto da solucao tecnica (obrigatorio para resolve e close). Formatacao: o GLPI guarda este campo como HTML — use <br>, <p>, <strong>, <ul><li> para formatar. Markdown (**negrito**) NAO e interpretado e aparece literal. Aspas, & e acentos podem ser escritos normalmente."},
                         "urgency": {"type": "integer", "description": "Urgencia do chamado (create e update): 1 (muito baixa) a 5 (muito alta). Padrao no create: 3. Eixo distinto de priority.", "minimum": 1, "maximum": 5},
-                        "type": {"type": "string", "description": "Tipo do chamado (apenas create). Valores: incident (incidente, padrao), request (requisicao).", "enum": ["incident", "request"]},
+                        "type": {"type": "string", "description": "Tipo do chamado (create e update). Valores: incident (incidente, padrao no create), request (requisicao).", "enum": ["incident", "request"]},
                         "category_id": {"type": "integer", "description": "ID da categoria ITIL do chamado (create e update)."},
                         "requester_id": {"type": "integer", "description": "ID do usuario solicitante (apenas create). Para o nome, use glpi_search_admin_resources."},
                         "assignee_id": {"type": "integer", "description": "ID do tecnico atribuido (create e update). Depois da abertura, action=assign tambem atribui."},

@@ -125,7 +125,7 @@ class TestUpdateReservation:
 
 class TestTicketUpdateRefusesCreateOnlyFields:
     @pytest.mark.parametrize("field,value", [
-        ("type", "request"), ("requester_id", 4), ("location_id", 3), ("entity_id", 2)])
+        ("requester_id", 4), ("location_id", 3), ("entity_id", 2)])
     async def test_refused_and_named(self, handler, field, value):
         update = AsyncMock()
         with patch("src.tools.consolidated_tickets.ticket_service.update_ticket", update):
@@ -134,6 +134,32 @@ class TestTicketUpdateRefusesCreateOnlyFields:
                     "action": "update", "ticket_id": 5, "priority": 2, field: value})
         assert field in caught.value.message and "create" in caught.value.message
         update.assert_not_awaited()
+
+    @pytest.mark.parametrize("value,code", [("incident", 1), ("request", 2)])
+    async def test_type_is_applied_as_glpi_code(self, handler, value, code):
+        update = AsyncMock(return_value={"id": 5})
+        with patch("src.tools.consolidated_tickets.ticket_service.update_ticket", update):
+            await handler.handle_call_tool(TICKETS, {
+                "action": "update", "ticket_id": 5, "type": value, "category_id": 3})
+        assert update.await_args.kwargs["type"] == code
+
+    async def test_unknown_type_is_refused(self, handler):
+        update = AsyncMock()
+        with patch("src.tools.consolidated_tickets.ticket_service.update_ticket", update):
+            with pytest.raises(ValidationError) as caught:
+                await handler.handle_call_tool(TICKETS, {
+                    "action": "update", "ticket_id": 5, "type": "change"})
+        assert "type" in caught.value.message
+        update.assert_not_awaited()
+
+    async def test_service_sends_type_to_glpi_column(self):
+        from src.services.ticket_service import ticket_service
+        put = AsyncMock(return_value={})
+        with patch(f"{CLIENT}.put", put), \
+                patch.object(ticket_service, "get_ticket", AsyncMock(return_value={"id": 5})):
+            await ticket_service.update_ticket(5, title="Novo", type=2, category_id=201, urgency=4)
+        sent = put.await_args.kwargs.get("data") or put.await_args.args[1]
+        assert sent == {"name": "Novo", "type": 2, "itilcategories_id": 201, "urgency": 4}
 
     async def test_applicable_fields_still_update(self, handler):
         update = AsyncMock(return_value={"id": 5})
